@@ -1,3 +1,4 @@
+import {loadBundle, mergeStudio} from "./cage-studio.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
@@ -98,7 +99,10 @@ async function injectCloudflareWebAnalytics(directory) {
   }
 }
 
+// Verify the complete Studio bundle before touching an existing build.
+const studio = await loadBundle();
 await buildAllowlist(root, deploy, include);
+await mergeStudio(studio, deploy);
 await buildAllowlist(receiptClaimRoot, receiptClaimDeploy, receiptClaimInclude);
 await cp(new URL("styles.css", root), new URL("styles.css", receiptClaimDeploy));
 await injectCloudflareWebAnalytics(receiptClaimDeploy);
